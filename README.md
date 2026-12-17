@@ -10,6 +10,7 @@
 - 方案比較：[docs/v0/alternatives.md](docs/v0/alternatives.md)
 - **M0 加熱床（零件清單、線路圖、測試）**：[hardware/heated-bed/README.md](hardware/heated-bed/README.md)
 - Klipper 設定：[config/klipper/](config/klipper/)
+- **軟體流程：KiCad → 點膠 G-code**：[docs/v0/software-flow.md](docs/v0/software-flow.md)、轉換程式 [tools/gerber2dispense/](tools/gerber2dispense/)、範例板 [test-boards/](test-boards/)
 - 已棄用的雷射＋蝕刻方案：[docs/v0/archive/design-laser-etch.md](docs/v0/archive/design-laser-etch.md)
 
 ## v0 概念

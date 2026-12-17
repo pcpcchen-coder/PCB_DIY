@@ -1,0 +1,9 @@
+[銀漿線路] demo-led-F_Cu.gtl
+  線段 41 筆、點 0 個；出膠長度 265.5 mm；用量 3.960 mm³；預估 0.9 分鐘
+  警告：最小的一筆 / 一點只有 0.0062 mm³，約 2.8 個微步（點膠頭每微步 0.0022 mm³），出膠量會不準；可換內徑較小的針筒
+  → demo-led-ink.gcode
+  → demo-led-ink.svg
+[錫膏] demo-led-F_Paste.gtp
+  線段 0 筆、點 34 個；出膠長度 0.0 mm；用量 1.728 mm³；預估 0.6 分鐘
+  → demo-led-paste.gcode
+  → demo-led-paste.svg
