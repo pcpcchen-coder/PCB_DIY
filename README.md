@@ -7,6 +7,8 @@
 
 - **v0 設計規劃（現行）**：[docs/v0/design.md](docs/v0/design.md)
 - 方案比較：[docs/v0/alternatives.md](docs/v0/alternatives.md)
+- **M0 加熱床（零件清單、線路圖、測試）**：[hardware/heated-bed/README.md](hardware/heated-bed/README.md)
+- Klipper 設定：[config/klipper/](config/klipper/)
 - 已棄用的雷射＋蝕刻方案：[docs/v0/archive/design-laser-etch.md](docs/v0/archive/design-laser-etch.md)
 
 ## v0 概念
