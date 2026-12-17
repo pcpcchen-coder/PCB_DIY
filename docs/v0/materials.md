@@ -137,7 +137,8 @@ Chip Quik TS391LT 規格書的建議曲線（時間是從開始加熱算起）�
 - 0.3 mm 寬、70 µm 高的濕線，截面約 0.016 mm²，**每 1 mm 線約 0.016 mm³**。2 mL 銀漿理論上可畫約 120 m 的線；扣掉針筒殘留與試線，一支大概能做 20–40 片小板。
 - 3 cc 針筒內徑約 9.5 mm（截面 71 mm²），畫 1 mm 線只要推活塞 **0.0002 mm**。
   ⇒ **點膠頭需要大減速**：每一步最好 ≤ 0.00001 mm 的活塞行程。例如 M3 螺桿（0.5 mm 導程）+ 25:1 減速 + 16 細分 ≈ 0.000006 mm/步。只用 T8 螺桿直推（2 mm 導程）每一步就會擠出約 3 mm 線的量，太粗。
-- Klipper 設定時，把點膠擠出機的 `filament_diameter` 設成針筒內徑、`nozzle_diameter` 設成針頭內徑，G-code 的 E 值就等於「活塞行程 mm」，換算最直接。
+  點膠頭的實際設計（42 步進 + 5.18:1 行星減速 + T8×2 絲桿 + 64 細分，約 0.00003 mm/微步；另有 13.73:1 版本）見點膠頭文件。
+- Klipper 的 E 單位約定以 [`config/klipper/dispenser.cfg`](../../config/klipper/dispenser.cfg) 為準：點膠頭是獨立的 `[extruder_stepper dispenser]`，**E 值 = 漿料體積 mm³**，`DISPENSER_ON ID=<針筒內徑>` 會換算 rotation_distance。所以本文件的用量（mm³）可以直接當 E 值用。
 
 ### 3.4 銀漿進貨測試（每買一種都做）
 
