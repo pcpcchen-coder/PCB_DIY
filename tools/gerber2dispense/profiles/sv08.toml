@@ -1,0 +1,28 @@
+# gerber2dispense 設定檔：Sovol SV08 + 正位移點膠頭（3 cc 針筒）
+# 只寫要改的項目即可，沒寫的用內建預設值（gerber2dispense/config.py）。
+# 數值是起始值，來源：docs/v0/materials.md；請用 test-boards/line-test 校正。
+
+[machine]
+syringe_inner_diameter = 9.6   # 3 cc；5 cc 改 12.4、10 cc 改 15.9（也要改 e_resolution）
+e_resolution = 0.0022          # 點膠頭每微步出膠量 mm³（3 cc）
+work_area = [0.0, 0.0, 200.0, 160.0]
+travel_z = 1.0
+
+[ink]
+needle = "25G"
+bead_width = 0.30              # 線寬
+bead_height = 0.053            # 等效膜厚：截面積 0.016 mm² ÷ 0.3 mm
+gap = 0.12                     # 針尖離板 0.10–0.15
+speed = 8.0                    # 5–10 mm/s
+coast = 1.5                    # 收筆前 1–2 mm 停止出膠
+retract = 0.005
+pressure_advance = 0.0
+
+[paste]
+needle = "22G"
+thickness = 0.10
+ratio = 0.7
+gap = 0.15
+dwell_ms = 80                  # 50–100 ms
+retract_ratio = 0.2            # 10–30 %
+fine_pitch = 0.8

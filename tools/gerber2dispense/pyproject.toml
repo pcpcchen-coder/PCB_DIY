@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gerber2dispense"
+version = "0.1.0"
+description = "KiCad / Gerber → 導電銀漿與錫膏點膠 G-code（Klipper）"
+requires-python = ">=3.11"
+dependencies = ["gerbonara>=1.4", "shapely>=2.0"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+gerber2dispense = "gerber2dispense.cli:main"
+
+[tool.setuptools]
+packages = ["gerber2dispense"]

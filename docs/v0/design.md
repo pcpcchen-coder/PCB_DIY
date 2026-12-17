@@ -187,10 +187,10 @@ flowchart LR
 
 | 模組 | 說明 | 位置 |
 |---|---|---|
-| `gerber2dispense` | **v0 最主要的自寫軟體。** 讀入 Gerber 銅層 → 線段轉成中心線路徑、焊盤轉成填充路徑 → 產生銀漿 G-code；讀入錫膏層 → 依焊盤面積計算點膠量 → 產生錫膏 G-code | `tools/gerber2dispense/`（Python，可用 gerbonara 等開源函式庫解析 Gerber） |
+| `gerber2dispense` | **v0 最主要的自寫軟體（v0.1 已完成）。** KiCad 板檔 → Gerber → 銀漿線路 G-code（走線中心線、寬線平行多筆、焊盤同心填充）＋錫膏 G-code（依焊盤面積計量、細間距拉線）＋預覽與印後 DRC。工具評估與流程見 [software-flow.md](software-flow.md) | `tools/gerber2dispense/`（Python，gerbonara + shapely） |
 | Klipper 設定 | 運動、加熱床 PID、點膠擠出機、探針、網格 | `config/klipper/` |
 | 固化 / 回流巨集 | 以 Klipper 巨集實作溫度曲線 | `config/klipper/macros/` |
-| 測試板 | 線寬梯度、間距梯度、電阻量測、0603/SOIC 焊盤 | `test-boards/`（KiCad） |
+| 測試板 | 線寬梯度、間距梯度、電阻量測、0603/SOIC 焊盤（已完成：`line-test`、`demo-led`） | `test-boards/`（KiCad） |
 | SOP | 從 KiCad 到成品的操作步驟 | `docs/v0/sop/` |
 
 ---
