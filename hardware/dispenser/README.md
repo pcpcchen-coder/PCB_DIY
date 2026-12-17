@@ -207,8 +207,8 @@ DISPENSER_OFF
 ### 8.4 針尖原點與高度
 
 1. `G28`，載入床網。
-2. `NEEDLE_CALIBRATE X=<板子左下角大約的機台 X> Y=<大約的 Y>`。
-3. 用 Mainsail 點動：針尖對準板子原點（左下角或基準點），再降到剛好夾住 **0.10 mm 塞尺**（拉動有輕微阻力）。
+2. `NEEDLE_CALIBRATE X=<板子外框左下角大約的機台 X> Y=<大約的 Y>`。
+3. 用 Mainsail 點動：針尖對準板子原點＝板子外框（KiCad Edge.Cuts）左下角，再降到剛好夾住 **0.10 mm 塞尺**（拉動有輕微阻力）。
 4. `NEEDLE_SAVE FEELER=0.10`：存下板子原點 XY 與針尖貼板高度。
 
 ### 8.5 出膠量（rotation_distance）驗證
