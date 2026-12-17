@@ -6,6 +6,7 @@
 ## 文件
 
 - **v0 設計規劃（現行）**：[docs/v0/design.md](docs/v0/design.md)
+- 3D 印表機機台評估（採用 Sovol SV08）：[docs/v0/printer-base.md](docs/v0/printer-base.md)
 - 方案比較：[docs/v0/alternatives.md](docs/v0/alternatives.md)
 - **M0 加熱床（零件清單、線路圖、測試）**：[hardware/heated-bed/README.md](hardware/heated-bed/README.md)
 - Klipper 設定：[config/klipper/](config/klipper/)
@@ -13,7 +14,7 @@
 
 ## v0 概念
 
-一台像 3D 印表機的龍門機台（Klipper 控制），所有步驟都在同一塊加熱床上完成：
+以現成 3D 印表機 **Sovol SV08**（原生 Klipper、床台固定）當龍門與電驅，加上自製高溫加熱床與點膠頭，所有步驟都在同一塊加熱床上完成：
 
 1. 點膠頭在空白 FR-4 上**畫導電銀漿線路**
 2. 加熱床**固化**銀漿
@@ -25,4 +26,4 @@ v1 加上真空吸嘴與相機後，同一台機器也能替板廠打樣的板�
 
 ## 里程碑
 
-M0 加熱床 → M1 龍門 + Klipper + 探針 → M2 點膠頭 + 錫膏 → M3 銀漿線路 + 轉檔軟體 → M4 整合驗收 → v1 自動取放
+M0 SV08 + 加熱床 → M1 接觸式探針 → M2 點膠頭 + 錫膏 → M3 銀漿線路 + 轉檔軟體 → M4 整合驗收 → v1 自動取放

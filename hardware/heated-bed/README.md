@@ -1,11 +1,11 @@
 # M0 加熱床：零件清單、線路圖、組裝與測試
 
-> 狀態：草案（2026-12-17）
-> 對應設計書：[docs/v0/design.md §5.5](../../docs/v0/design.md)
-> Klipper 設定：[config/klipper/printer.cfg](../../config/klipper/printer.cfg)、[config/klipper/macros/process.cfg](../../config/klipper/macros/process.cfg)
+> 狀態：草案 v0.2（2026-12-17）：改為架在 **Sovol SV08** 上，由 Raspberry Pi Pico 接進 SV08 的 Klipper
+> 對應設計書：[docs/v0/design.md §5.5](../../docs/v0/design.md)；機台評估：[docs/v0/printer-base.md](../../docs/v0/printer-base.md)
+> Klipper 設定：[config/klipper/pcb_bed.cfg](../../config/klipper/pcb_bed.cfg)、[config/klipper/macros/process.cfg](../../config/klipper/macros/process.cfg)
 
-M0 的目標：做出一塊**用最終控制器（Raspberry Pi + Klipper）控制的加熱床**，可以直接拿來回流焊板廠打樣的板子，之後 M1 原封不動裝進龍門機台。
-所以這一階段買的控制器、電源和線材，到 M1 都會沿用，不會浪費。
+SV08 原廠熱床最高只到約 100 °C，不夠回流焊（峰值約 172 °C）和銀漿固化（150–200 °C），所以要自己做一塊加熱床，用隔熱支柱**架在 SV08 原廠熱床上方**。
+控制方面不動 SV08 原廠接線：另外加一片 Raspberry Pi Pico 當 Klipper 的第二顆 MCU，專門管這塊加熱床。
 
 ---
 
@@ -15,10 +15,11 @@ M0 的目標：做出一塊**用最終控制器（Raspberry Pi + Klipper）控�
 |---|---|
 | 加熱面 | 200 × 160 mm，6 mm 鑄造鋁板 |
 | 加熱元件 | 雲母加熱片 110 V / 700 W（約 6.4 A） |
-| 開關元件 | 零交越 AC 固態繼電器（SSR）25 A，由主板 HB 輸出驅動 |
+| 開關元件 | 零交越 AC 固態繼電器（SSR）25 A |
 | 感溫 | PT100 插在鋁板側面的 Ø3 孔，經 MAX31865 讀取 |
-| 控制 | Klipper `heater_bed` PID，固化與回流流程用巨集執行 |
+| 控制 | Raspberry Pi Pico（Klipper 第二顆 MCU）→ SV08 的 Klipper `heater_bed` PID；固化與回流流程用巨集執行 |
 | 冷卻 | 24 V 風扇，回流結束後由巨集自動開啟 |
+| 安裝 | 4 支隔熱支柱架在 SV08 原廠熱床上；原廠熱床在 PCB 模式下關閉 |
 | 軟體溫度上限 | 235 °C（超過即緊急停機） |
 | 硬體保護 | KSD301 溫控開關 250 °C（手動復歸）+ 溫度保險絲 280 °C（一次性）+ 緊急停止 + 10 A 保險絲 |
 | 預估升溫速度 | 約 0.7–1 °C/s（鋁板加壓板約 0.8 kg；實測後再修正曲線） |
@@ -27,16 +28,20 @@ M0 的目標：做出一塊**用最終控制器（Raspberry Pi + Klipper）控�
 
 ## 2. 零件清單
 
-完整清單見 [bom.csv](bom.csv)，**購買管道（蝦皮、露天、淘寶搜尋連結）見 [sourcing.md](sourcing.md)**（25 項，粗估合計約 **NT$11,500**）。其中控制器、電源、線材在 M1 以後都會沿用，真正只屬於加熱床的零件約 NT$3,000。
+完整清單見 [bom.csv](bom.csv)，**購買管道（蝦皮、露天、淘寶搜尋連結）見 [sourcing.md](sourcing.md)**。
+
+- 第 0 項 Sovol SV08 整機約 NT$18,500（另計，它是整台設備的基礎）。
+- 加熱床與控制零件（第 1–24 項，含測試用錫膏與吸筆）粗估合計約 **NT$6,500**。
 
 重點零件：
 
 | 零件 | 選購注意 |
 |---|---|
-| 雲母加熱片 | 尺寸 200 × 160 mm、**110 V**、700 W。台灣有廠商可以訂製；一定要有壓板夾緊，才能把熱傳出去，否則會燒壞 |
+| 雲母加熱片 | 尺寸 200 × 160 mm、**110 V**、700 W。大多要訂做；一定要有壓板夾緊，才能把熱傳出去，否則會燒壞 |
 | SSR | 便宜的仿冒品很常見，故障時常常是「短路常通」，等於加熱片停不下來。**請買正品**，並且一定要裝 §3 的硬體保護 |
 | PT100 + MAX31865 | 3D 印表機常用的 NTC 熱敏電阻在 200 °C 以上誤差大；PT100 在整個範圍內都準 |
 | KSD301 | 選「常閉、手動復歸」型，跳脫後必須人去按才會恢復，不會自己反覆加熱 |
+| MOSFET 模組 | Pico 的輸出只有 3.3 V，不足以穩定驅動 SSR 和 24 V 風扇，所以用 MOSFET 模組轉接 |
 
 ---
 
@@ -44,12 +49,14 @@ M0 的目標：做出一塊**用最終控制器（Raspberry Pi + Klipper）控�
 
 ### 3.1 市電（110 V）部分
 
+加熱床用**自己的電源座和插頭**，不從 SV08 內部取電。
+
 > ⚠️ 這部分是市電，接錯可能觸電或起火。如果沒有接過市電的經驗，接好後請懂電的人檢查過再通電。
 
 ```mermaid
 flowchart LR
     IN[IEC C14 電源座<br/>含 10 A 保險絲與開關] -->|L 火線| ES[緊急停止<br/>常閉]
-    ES -->|L| PSU[24 V 電源<br/>L 端]
+    ES -->|L| PSU[24 V 35 W 電源<br/>L 端]
     ES -->|L| TCO[溫度保險絲<br/>280 °C]
     TCO --> KSD[KSD301<br/>250 °C 常閉]
     KSD --> SSRL[SSR 輸出端 1]
@@ -59,52 +66,54 @@ flowchart LR
     PSU -->|N| NIN
     PE[電源座 PE 接地] --> PLATE[鋁板 / 壓板]
     PE --> PSUG[24 V 電源外殼 PE]
-    PE --> FRAME[金屬底座]
 ```
 
 文字版（L = 火線，N = 零線，PE = 接地）：
 
 ```
-電源座 L ─[10A 保險絲]─[開關]─[緊急停止 NC]─┬─────────────────────────────→ 24V 電源 L
+電源座 L ─[10A 保險絲]─[開關]─[緊急停止 NC]─┬────────────────────────────────→ 24V 電源 L
                                             │
                                             └─[溫度保險絲 280°C]─[KSD301 250°C]─[SSR 輸出]─[加熱片]─┐
 電源座 N ──────────────────────────────────────────────────────────────────────────────────────────┴─→ 24V 電源 N
 電源座 PE ─┬─→ 鋁板（O 型端子鎖在鋁板上）
-           ├─→ 24V 電源 PE
-           └─→ 金屬底座
+           └─→ 24V 電源 PE
 ```
 
 規則：
 - **溫度保險絲和 KSD301 串在火線上、SSR 之前**，而且要用螺絲鎖在鋁板背面，緊貼鋁板。
 - 鋁板**一定要接地**。雲母加熱片如果絕緣破損，鋁板會帶電。
 - 加熱區內的導線全部用矽膠線 + 玻纖套管，接點用壓接端子，**不要用焊錫接**（焊點會在高溫下軟化）。
-- SSR 裝散熱片，固定在底座上、遠離加熱床。
+- SSR 裝散熱片，和 24 V 電源、Pico 一起裝在電控盒裡，放在 SV08 旁邊，不要放在加熱床下面。
 
-### 3.2 低壓（24 V / 3.3 V）部分
+### 3.2 低壓部分（24 V / 3.3 V）
 
 ```
-24V 電源 V+/V− ──→ Octopus 主電源輸入（POWER）與 HB 電源輸入（BED POWER）
+24V 電源 V+ ──┬──→ SSR 輸入 +
+              └──→ 風扇 +
+SSR 輸入 −  ──→ MOSFET 模組 A 的負載端（OUT−）
+風扇 −      ──→ MOSFET 模組 B 的負載端（OUT−）
+24V 電源 V− ──→ MOSFET 模組 A、B 的電源負極（VIN−）
 
-Octopus HB 輸出 +  ──→ SSR 輸入 +（3–32 VDC）
-Octopus HB 輸出 −  ──→ SSR 輸入 −
+Raspberry Pi Pico
+    GP14 ──→ MOSFET 模組 A 訊號（SIG / PWM）   → 加熱
+    GP15 ──→ MOSFET 模組 B 訊號（SIG / PWM）   → 風扇
+    GND  ──→ MOSFET 模組 A、B 的訊號地（GND），並和 24V 電源 V− 共地
 
-Octopus FAN0（跳線設 24 V）──→ 冷卻風扇
+    MAX31865 模組（PT100）
+    GP16 SPI0 MISO ──→ SDO
+    GP19 SPI0 MOSI ──→ SDI
+    GP18 SPI0 SCK  ──→ CLK
+    GP17 CS        ──→ CS
+    3V3(OUT)       ──→ VIN
+    GND            ──→ GND
 
-Octopus EXP2（SPI1）+ EXP1 的 5V ──→ MAX31865 模組 ──→ PT100（插在鋁板側面 Ø3 孔，塗高溫導熱膏）
-    EXP2_1  PA6  MISO ──→ SDO
-    EXP2_2  PA5  SCK  ──→ CLK
-    EXP2_6  PA7  MOSI ──→ SDI
-    EXP2_4  PA4  CS   ──→ CS
-    EXP1_10 5V        ──→ VIN（模組需有 3.3 V 穩壓，市售多數 MAX31865 模組都有）
-    EXP2_9  GND       ──→ GND
+    （選配）MAX31855 + K 型熱電偶：共用 GP16/GP18，CS 接 GP13
 
-（選配）MAX31855 + K 型熱電偶 ──→ 同一組 SPI，CS 接 EXP2_7（PC15）
-
-Raspberry Pi ── USB ──→ Octopus
+Pico ── Micro-USB ──→ SV08 主機的 USB 孔（同時供電）
 ```
 
-> EXP2 的腳位取自 Klipper 官方 Octopus v1.1 範例設定。不同版本主板的 EXP2 電壓與腳位可能不同，接線前請對照該主板的腳位圖。用了 EXP2 就不能再接 LCD 螢幕（之後一律用網頁介面操作）。
-> MAX31865 模組上有「2 線 / 3 線 / 4 線」的焊接跳線，要和 `printer.cfg` 裡的 `rtd_num_of_wires` 一致。
+> MOSFET 模組的接腳名稱各家不同，接線前看模組上的標示。原則是：MOSFET 在「負極側」切換 SSR 輸入和風扇。
+> MAX31865 模組上有「2 線 / 3 線 / 4 線」的焊接跳線，要和 `pcb_bed.cfg` 裡的 `rtd_num_of_wires` 一致。
 
 ---
 
@@ -116,22 +125,27 @@ Raspberry Pi ── USB ──→ Octopus
    ├──────────────────────────┤  ← 3 mm 壓板（四角 + 中間用 M4 螺絲鎖向鋁板，均勻夾緊）
    ├──────────────────────────┤  ← 10 mm 陶瓷纖維隔熱板
    ╵   ▮                  ▮   ╵  ← 4 支支柱（陶瓷或不鏽鋼 + 隔熱墊圈），留 20 mm 以上空氣層
-   ══════════════════════════════ ← 底座（2020 鋁擠或鋁板），SSR、電源、主板裝在這一層的側邊
+   ══════════════════════════════ ← SV08 原廠熱床（先拿掉磁吸 PEI 板；PCB 模式下不加熱）
 ```
 
+- 支柱底部用 SV08 列印的固定座卡在原廠熱床上（固定座離熱源 20 mm 以上，用 PETG 或 ABS 印）；也可以直接利用原廠熱床的螺絲孔。
+- 放在原廠熱床的**中央**，四周留空間給龍門的調平探針。
 - KSD301 與溫度保險絲用 M3 螺絲鎖在鋁板**背面的邊緣**（壓板預留缺口），塗導熱膏。
 - 鋁板四角各留一個 O 型端子接地點。
-- 鋁板表面預留 3 個 Ø3 定位銷孔（M1 以後放板子用）。
+- 鋁板表面預留 3 個 Ø3 定位銷孔（之後放板子用）。
+- 電線從後方繞出，用 SV08 的線槽固定，**不要擋到龍門移動範圍**。
 
 ---
 
 ## 5. 軟體安裝
 
-1. Raspberry Pi 燒錄 MainsailOS（內含 Klipper、Moonraker、Mainsail）。
-2. 依 Klipper 官方說明為 Octopus 編譯並刷入韌體。
-3. 把 repo 裡的 `config/klipper/printer.cfg` 和 `config/klipper/macros/` 複製到 Pi 的 `~/printer_data/config/`。
-4. 用 `ls /dev/serial/by-id/` 查主板的序列埠，填入 `[mcu] serial:`。
-5. 重新啟動 Klipper，確認介面上顯示加熱床溫度（室溫附近才正常）。
+1. 先照 Sovol 說明組好 SV08、確認能正常列印（順便印電控盒和支柱固定座）。
+2. 依 Klipper 官方說明為 RP2040 編譯韌體（`make menuconfig` 選 Raspberry Pi RP2040、USB 通訊），按住 Pico 的 BOOTSEL 鍵插上電腦，把 `.uf2` 拖進去。
+3. Pico 插到 SV08 主機的 USB 孔，用 `ls /dev/serial/by-id/` 找到 `usb-Klipper_rp2040_...`，填入 `pcb_bed.cfg` 的 `[mcu pcb] serial:`。
+4. 把 `config/klipper/pcb_bed.cfg` 和 `config/klipper/macros/` 複製到 SV08 的 `~/printer_data/config/`。
+5. 依 `pcb_bed.cfg` 開頭的說明修改 SV08 的 `printer.cfg`：把原廠 `[heater_bed]` 改名為 `[heater_generic sv08_bed]`，並加上兩行 `[include ...]`。
+   **修改前先備份原廠 printer.cfg**，要恢復 3D 列印時換回來即可。
+6. 重新啟動 Klipper，確認 Mainsail 上出現加熱床溫度（室溫附近才正常）。
 
 ---
 
@@ -144,14 +158,15 @@ Raspberry Pi ── USB ──→ Octopus
 | 1 | **不插電**，用電表量電源座 PE 腳到鋁板 | < 0.5 Ω |
 | 2 | 不插電，量 L、N 對 PE | 不導通（電阻無限大） |
 | 3 | 不插電，量加熱片兩端 | 約 17 Ω（110² ÷ 700） |
-| 4 | **先拔掉加熱片的線**，通電，看 Klipper 讀到的溫度 | 接近室溫 |
+| 4 | **先拔掉加熱片的線**，加熱床電源通電，看 Klipper 讀到的溫度 | 接近室溫 |
 | 5 | 拔掉 PT100 的線 | Klipper 會報錯並停機（證明斷線保護有效），之後接回 |
 | 6 | 仍不接加熱片，`SET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=50` | SSR 指示燈亮；設 0 時熄滅 |
-| 7 | 斷電，接回加熱片。通電，設 60 °C | 溫度上升、穩定在 60 °C 附近 |
-| 8 | `PID_CALIBRATE HEATER=heater_bed TARGET=170`，完成後 `SAVE_CONFIG` | 校正完成 |
-| 9 | 設 200 °C 持溫 10 分鐘 | 溫度波動 ±2 °C 以內；SSR 散熱片摸得到但不燙手 |
-| 10 | 執行 `REFLOW_SNBI`（床上不放東西），從介面的溫度圖記錄曲線 | 曲線跟得上各階段；完成後風扇自動降溫 |
-| 11 | （選配）把 K 型熱電偶用耐熱膠帶貼在一片空白 FR-4 表面上，再跑一次 `REFLOW_SNBI` | 記錄板面與加熱床的溫差，必要時調整巨集裡的目標溫度 |
+| 7 | `SET_FAN_SPEED FAN=bed_cooling SPEED=1` | 風扇轉動；`SPEED=0` 停止 |
+| 8 | 斷電，接回加熱片。通電，設 60 °C | 溫度上升、穩定在 60 °C 附近 |
+| 9 | `PID_CALIBRATE HEATER=heater_bed TARGET=170`，完成後 `SAVE_CONFIG` | 校正完成 |
+| 10 | 設 200 °C 持溫 10 分鐘，同時用溫度計量 **SV08 原廠熱床** 和 SSR 散熱片 | 加熱床波動 ±2 °C 以內；**原廠熱床 < 60 °C**；SSR 散熱片摸得到但不燙手 |
+| 11 | 執行 `REFLOW_SNBI`（床上不放東西），從 Mainsail 的溫度圖記錄曲線 | 曲線跟得上各階段；完成後風扇自動降溫 |
+| 12 | （選配）把 K 型熱電偶用耐熱膠帶貼在一片空白 FR-4 表面上，再跑一次 `REFLOW_SNBI` | 記錄板面與加熱床的溫差，必要時調整巨集裡的目標溫度 |
 
 M0 完成標準（設計書 §9）：用 `REFLOW_SNBI` 把一片板廠板子上的 SOIC 和 0603 焊好，沒有錫橋、沒有空焊。
 
@@ -170,7 +185,8 @@ M0 完成標準（設計書 §9）：用 `REFLOW_SNBI` 把一片板廠板子上�
 ## 8. 安全守則
 
 - 加熱中**不要離開**。
-- 加熱床旁邊不放易燃物，下方保持通風。
+- 加熱床旁邊不放易燃物（包括 SV08 的線材和列印件），下方保持通風。
 - 回流時開集煙機或開窗（助焊劑煙）。
 - 鋁板降到 60 °C 以下才用手碰；拿板子用鑷子。
+- 加熱床在 SV08 上時，**不要執行 3D 列印或 Z 軸歸零**，以免噴頭撞到加熱床。
 - KSD301 跳脫後（加熱停止、要按鈕復歸），**先找出原因**（多半是 SSR 故障或溫度失控）再復歸。
