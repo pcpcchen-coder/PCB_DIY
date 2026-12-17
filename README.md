@@ -4,7 +4,8 @@
 
 ## 目前進度
 
-- **v0 設計規劃**：[docs/v0/design.md](docs/v0/design.md)
+- **v0 設計規劃（初版，雷射+蝕刻）**：[docs/v0/design.md](docs/v0/design.md)
+- **v0 替代方案（無廢液、低噪音）**：[docs/v0/alternatives.md](docs/v0/alternatives.md)
 
 ## v0 概念
 
