@@ -128,6 +128,8 @@ flowchart LR
 | Z 偏移 | 每次換針筒都用 Z 探針重新對針尖高度 |
 | 擴充 | v0.5 可做雙針筒（銀漿 + 錫膏），免換針筒 |
 
+> 詳細設計（v0.1）：[hardware/dispenser/](../../hardware/dispenser/)：42 步進 + 5.18:1 行星減速 + T8×2 絲桿 + MGN9 線軌，3D 列印件（OpenSCAD）、零件清單與購買管道、Klipper 設定（`config/klipper/dispenser.cfg`，E 單位 = 漿料體積 mm³）。
+
 選正位移而不用氣壓式的原因：銀漿和錫膏都很黏，氣壓式出膠量會隨剩餘量和溫度飄移；正位移的出膠量只跟活塞行程有關，比較穩定。
 
 ### 5.4 Z 探針
